@@ -11,36 +11,36 @@ class ProductController:
         return [dict(row) for row in rows]
 
     @staticmethod
-    def get_product(conn: sqlite3.Connection, product_id: int):
+    def get_product(conn: sqlite3.Connection, product_id: str):
         row = ProductModel.get_by_id(conn, product_id)
         if not row:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Producto con ID {product_id} no se encuentra."
+                detail=f"El lote con el codigo {product_id} no se encuentra."
             )
         return dict(row)
 
     @staticmethod
     def create_product(conn: sqlite3.Connection, data: ProductCreate):
-        new_id = ProductModel.create(conn, data.name ,data.price ,data.stock)
-        return{**data.model_dump(), "id": new_id}
+        new_id = ProductModel.create(conn, data.CodLote,data.Zona ,data.Superficie ,data.Disponible, data.Precio_m2)
+        return{**data.model_dump()}
 
     @staticmethod
-    def update_product(conn: sqlite3.Connection, product_id: int ,data: ProductUpdate):
-        update = ProductModel.update(conn, product_id, data.name, data.price, data.stock)
+    def update_product(conn: sqlite3.Connection, product_id: str ,data: ProductUpdate):
+        update = ProductModel.update(conn, product_id, data.zona, data.superficie, data.disponible,data.precio)
         if not update:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Producto con ID {product_id} no se encuentra."
+                detail=f"El lote con el codigo {product_id} no se encuentra."
             )
-        return {**data.model_dump(), "id": product_id}
+        return {**data.model_dump(), "CodLote": product_id}
 
     @staticmethod
-    def delete_product(conn: sqlite3.Connection, product_id: int):
+    def delete_product(conn: sqlite3.Connection, product_id: str):
         delete = ProductModel.delete(conn, product_id)
         if not delete:
                     raise HTTPException(
                         status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"Producto con ID {product_id} no se encuentra."
+                        detail=f"El lote con el codigo {product_id} no se encuentra."
                     )
-        return {"detail": "Producto eliminado exitosamente"}
+        return {"detail": "Lote eliminado exitosamente"}

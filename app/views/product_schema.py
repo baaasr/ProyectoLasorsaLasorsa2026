@@ -1,9 +1,11 @@
 from pydantic import BaseModel , Field
 
 class ProductBase(BaseModel):
-    name:str = Field(...,min_length=1,max_length=100)
-    price: float = Field(..., gt=0)
-    stock: int = Field(..., ge=0)
+    CodLote:str = Field(...,min_length=1,max_length=100)
+    Zona:str = Field(None,min_length=1,max_length=100)
+    Superficie:int = Field(None, gt=0)
+    EstadoVenta:str = Field(None,min_length=1,max_length=100)
+    Precio_m2: float = Field(..., gt=0)
 
 class ProductCreate(ProductBase):
     pass

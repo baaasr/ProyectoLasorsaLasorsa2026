@@ -4,6 +4,7 @@ from app.database import init_db
 from app.routes.product_routes import router as product_router
 from app.routes.customer_routes import router as customer_router
 from app.routes.sale_routes import router as sale_router
+from app.routes.vendedor_routes import router as vendedor_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,6 +20,8 @@ app = FastAPI(
 app.include_router(product_router)
 app.include_router(customer_router)
 app.include_router(sale_router)
+app.include_router(vendedor_router)
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -3,26 +3,33 @@ from typing import Callable, Optional, Dict
 from frontend.config import COLORS
 
 class ProductForm(ctk.CTkFrame):
-    def __init__(self, master, on_save: Callable[[Optional[int], str, float, int], None]):
+    def __init__(self, master, on_save: Callable[ [Optional[str], str, str, int, str, int], None]):
         super().__init__(master, corner_radius=10)
         self.on_save = on_save
-        self.current_editing_id: Optional[int] = None
+        self.current_editing_cod: Optional[str] = None 
 
-        self.title_lbl = ctk.CTkLabel(self, text="Datos del Producto", font=ctk.CTkFont(size=18, weight="bold"))
+        self.title_lbl = ctk.CTkLabel(self, text="Datos del Lote", font=ctk.CTkFont(size=18, weight="bold"))
         self.title_lbl.pack(padx=20, pady=(20, 15))
 
-        self.txt_name = ctk.CTkEntry(self, placeholder_text="Nombre del producto")
-        self.txt_name.pack(padx=20, pady=8, fill="x")
+        self.txt_cod = ctk.CTkEntry(self, placeholder_text="Codigo de Lote")
+        self.txt_cod.pack(padx=20, pady=8, fill="x")
 
-        self.txt_price = ctk.CTkEntry(self, placeholder_text="Precio (ej: 1500.00)")
-        self.txt_price.pack(padx=20, pady=8, fill="x")
+        self.txt_zona = ctk.CTkEntry(self, placeholder_text="Zona")
+        self.txt_zona.pack(padx=20, pady=8, fill="x")
 
-        self.txt_stock = ctk.CTkEntry(self, placeholder_text="Stock disponible")
-        self.txt_stock.pack(padx=20, pady=8, fill="x")
+        self.txt_superficie = ctk.CTkEntry(self, placeholder_text="Superficie")
+        self.txt_superficie.pack(padx=20, pady=8, fill="x")
+
+        self.txt_disponible = ctk.CTkEntry(self, placeholder_text="Disponible")
+        self.txt_disponible.pack(padx=20, pady=8, fill="x")
+
+        self.txt_precio = ctk.CTkEntry(self, placeholder_text="precio x m2")
+        self.txt_precio.pack(padx=20, pady=8, fill="x")
+
 
         self.btn_save = ctk.CTkButton(
             self,
-            text="Agregar Producto",
+            text="Agregar Lote",
             command=self._handle_save,
             fg_color=COLORS["primary"],
             hover_color=COLORS["primary_hover"]
@@ -41,44 +48,56 @@ class ProductForm(ctk.CTkFrame):
         self.status_lbl.pack(padx=20, pady=12)
 
     def _handle_save(self):
-        name = self.txt_name.get().strip()
-        price_raw = self.txt_price.get().strip()
-        stock_raw = self.txt_stock.get().strip()
+        cod_raw = self.txt_cod.get().strip()
+        zona_raw = self.txt_zona.get().strip()
+        superficie_raw = self.txt_superficie.get().strip()
+        disponible_raw = self.txt_disponible.get().strip()
+        precio_raw = self.txt_precio.get().strip()
 
-        if not name or not price_raw or not stock_raw:
+        if not cod_raw or not zona_raw or not superficie_raw or not disponible_raw or not precio_raw:
             self.set_status("Todos los campos son obligatorios.", is_error=True)
             return
 
         try:
-            price = float(price_raw)
-            stock = int(stock_raw)
+            cod = cod_raw
+            zona = zona_raw
+            superficie = int(superficie_raw)
+            disponible = disponible_raw
+            precio = int(precio_raw)
+
         except ValueError:
-            self.set_status("Precio o Stock con formato inválido.", is_error=True)
+            self.set_status(
+                "La superficie y el precio deben ser números enteros.",
+                is_error=True
+            )
             return
 
-        self.on_save(self.current_editing_id, name, price, stock)
+        self.on_save(self.current_editing_cod, cod,zona, superficie, disponible, precio)
 
-    def populate(self, product: Dict):
-        self.current_editing_id = product["id"]
-        self.txt_name.delete(0, "end")
-        self.txt_name.insert(0, product["name"])
+    def populate(self, lote: Dict):
+        self.current_editing_cod = lote["CodLote"]
 
-        self.txt_price.delete(0, "end")
-        self.txt_price.insert(0, str(product["price"]))
+        self.txt_cod.delete(0, "end")
+        self.txt_cod.insert(0, lote["CodLote"])
 
-        self.txt_stock.delete(0, "end")
-        self.txt_stock.insert(0, str(product["stock"]))
+        self.txt_zona.delete(0, "end")
+        self.txt_zona.insert(0, lote["Zona"])
+
+        self.txt_cod.delete(0, "end")
+        self.txt_cod.insert(0, lote["CodLote"])
 
         self.btn_save.configure(text="Guardar Cambios", fg_color=COLORS["success"])
         self.btn_cancel.pack(padx=20, pady=(5, 0), fill="x")
-        self.set_status(f"Modificando producto #{product['id']}")
+        self.set_status(f"Modificando lote {lote['CodLote']}")
 
     def clear(self):
-        self.current_editing_id = None
-        self.txt_name.delete(0, "end")
-        self.txt_price.delete(0, "end")
-        self.txt_stock.delete(0, "end")
-        self.btn_save.configure(text="Agregar Producto", fg_color=COLORS["primary"])
+        self.current_editing_cod = None
+        self.txt_cod.delete(0, "end")
+        self.txt_zona.delete(0, "end")
+        self.txt_superficie.delete(0, "end")
+        self.txt_disponible.delete(0, "end")
+        self.txt_precio.delete(0, "end")
+        self.btn_save.configure(text="Agregar lote", fg_color=COLORS["primary"])
         self.btn_cancel.pack_forget()
 
     def set_status(self, text: str, is_error: bool = False):

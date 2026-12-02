@@ -13,7 +13,7 @@ def get_products(db: sqlite3.Connection = Depends(get_db_connection)):
     return ProductController.list_products(db)
 
 @router.get("/{product_id}", response_model=ProductResponse)
-def get_product(product_id: int, db: sqlite3.Connection = Depends(get_db_connection)):
+def get_product(product_id: str, db: sqlite3.Connection = Depends(get_db_connection)):
     return ProductController.get_product(db, product_id)
 
 @router.post("/", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
@@ -21,9 +21,9 @@ def create_product(product: ProductCreate, db: sqlite3.Connection = Depends(get_
     return ProductController.create_product(db, product)
 
 @router.put("/{product_id}", response_model=ProductResponse)
-def update_product(product_id: int, product: ProductUpdate, db: sqlite3.Connection = Depends(get_db_connection)):
+def update_product(product_id: str, product: ProductUpdate, db: sqlite3.Connection = Depends(get_db_connection)):
     return ProductController.update_product(db, product_id, product)
 
 @router.delete("/{product_id}", status_code=status.HTTP_200_OK)
-def delete_product(product_id: int, db: sqlite3.Connection = Depends(get_db_connection)):
+def delete_product(product_id: str, db: sqlite3.Connection = Depends(get_db_connection)):
     return ProductController.delete_product(db, product_id)

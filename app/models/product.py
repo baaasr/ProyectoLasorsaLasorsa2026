@@ -6,32 +6,32 @@ class ProductModel:
     @staticmethod
     def get_all(conn: sqlite3.Connection) -> List[sqlite3.Row]:
         cursor = conn.cursor()
-        cursor.execute("SELECT id, name, price, stock FROM products ORDER BY id DESC")
+        cursor.execute("SELECT CodLote, Zona, Superficie, Disponible, Precio_m2 FROM 'Lotes disponibles' ORDER BY CodLote DESC")
         return cursor.fetchall()
 
     @staticmethod
-    def get_by_id(conn: sqlite3.Connection, product_id: int) -> Optional[sqlite3.Row]:
+    def get_by_id(conn: sqlite3.Connection, product_id: str) -> Optional[sqlite3.Row]:
         cursor = conn.cursor() 
-        cursor.execute("SELECT id, name, price, stock FROM products WHERE id = ?",(product_id,))
+        cursor.execute("SELECT CodLote, Zona, Superficie, Disponible, Precio_m2 FROM 'Lotes disponibles' WHERE CodLote = ?",(product_id,))
         return cursor.fetchone()
 
     @staticmethod
-    def create(conn: sqlite3.Connection, name: str, price: float, stock: int) -> int:
+    def create(conn: sqlite3.Connection, codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> int:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO products (name,price, stock) VALUES (?,?,?)", (name,price, stock))
+        cursor.execute("INSERT INTO 'Lotes Disponibles' (CodLote, Zona, Superficie, Disponible, Precio_m2) VALUES (?,?,?,?,?)", (codigo, zona, superficie, disponible, precio))
         conn.commit()
         return cursor.lastrowid
 
     @staticmethod
-    def update(conn: sqlite3.Connection,product_id:int ,name: str, price: float, stock: int) -> bool:
+    def update(conn: sqlite3.Connection,codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> bool:
             cursor = conn.cursor()
-            cursor.execute("UPDATE products SET name = ?, price = ?, stock = ? WHERE id = ?", (name,price, stock, product_id))
+            cursor.execute("UPDATE 'Lotes disponibles' SET Zona = ?, Superficie = ?, Disponible = ?, Precio_m2= ? WHERE CodLote = ?", (zona, superficie, disponible, precio, codigo))
             conn.commit()
             return cursor.rowcount > 0
     
     @staticmethod
-    def delete(conn: sqlite3.Connection, product_id: int) -> bool:
+    def delete(conn: sqlite3.Connection, codigo: str) -> bool:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM products WHERE id = ?", (product_id,))
+        cursor.execute("DELETE FROM 'Lotes disponibles' WHERE CodLote = ?", (codigo,))
         conn.commit()
         return cursor.rowcount > 0

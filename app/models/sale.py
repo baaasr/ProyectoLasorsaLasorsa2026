@@ -5,48 +5,32 @@ from fastapi import HTTPException
 class SaleModel:
 
     @staticmethod
-    def create_transaction(conn: sqlite3.Connection, customer_id: int, items: List[Dict]) -> int:
+    def create_transaction(conn: sqlite3.Connection, comprador_id: int, vendedor_id:int, items:Dict,fecha:str,pago:str) -> int:
         cursor = conn.cursor()
         try:
 
-            cursor.execute("SELECT id FROM customers WHERE id = ?", (customer_id,))
+            cursor.execute("SELECT CodComprador FROM Compradores WHERE CodComprador = ?", (comprador_id,))
             if not cursor.fetchone():
-                raise HTTPException(status_code=404, detail="cliente no encontrado")
+                raise HTTPException(status_code=404, detail="Comprador no encontrado")
 
             total_sale = 0.0
-            processed_items = []
 
-            for item in items:
-                cursor.execute("SELECT name, price, stock FROM products WHERE id = ?", (item["product_id"],))
-                prod = cursor.fetchone()
-                if not prod:
-                    raise HTTPException(status_code=404, detail=f"Producto {item['product_id']} no existe")
-                if prod["stock"] < item["quantity"]:
-                    raise HTTPException(status_code=400, detail=f"Stock insuficiente para: {prod['name']}")
 
-                subtotal = prod["price"] * item["quantity"]
-                total_sale += subtotal
-                processed_items.append({
-                    "product_id": item["product_id"],
-                    "quantity": item["quantity"],
-                    "unit_price": prod["price"],
-                    "subtotal": subtotal
-                }) 
+            cursor.execute("SELECT CodLote, Zona, Superficie, Disponible,Precio_m2 FROM Lotes disponibles WHERE CodLote = ?", (items["CodLote"],))
+            prod = cursor.fetchone()
+            if not prod:
+                raise HTTPException(status_code=404, detail=f"El lote {items['CodLote']} no existe")
 
-            cursor.execute("INSERT INTO sales (customer_id, total) VALUES (?,?)", (customer_id, total_sale))
+            total_sale = prod["price"] * items["Superficie"]
+            
+            cursor.execute("INSERT INTO Ventas (CodLote,FechaVenta,CodVendedor,CodComprador,Total,FormaPago) VALUES (?,?,?,?,?,?)", (items['CodLote'],fecha, vendedor_id,comprador_id, total_sale,pago))
             sale_id = cursor.lastrowid
 
-            for p_item in processed_items:
-                cursor.execute("""
-                
-                INSERT INTO sale_details(sale_id, product_id,quantity,unit_price, subtotal) VALUES (?,?,?,?,?)
-
-                """, (sale_id,p_item["product_id"],p_item["quantity"],p_item["unit_price"],p_item["subtotal"]))
-
-                cursor.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (p_item["quantity"],p_item["product_id"]))
+            cursor.execute("UPDATE Lotes disponibles SET Disponible = ? WHERE CodLote = ?", ('NO',items['CodLote']))
 
             conn.commit()
             return sale_id
+        
         except Exception:
             conn.rollback()
             raise
@@ -56,23 +40,25 @@ class SaleModel:
             cursor = conn.cursor()
             cursor.execute("""
             
-            SELECT s.id, s.customer_id, c.name as customer_name, s.date, s.total
-            FROM sales s
-            JOIN customers c ON s.customer_id = c.id
-            ORDER BY s.id DESC
+            SELECT s.CodVenta, s.CodLote, s.FechaVenta, c.ApellidoyNombre as comprador, v.ApellidoYNombre as vendedor, s.Total, s.FormaPago
+            FROM Ventas s
+            JOIN Compradores c ON s.CodComprador = c.CodComprador
+            JOIN Vendedores v ON s.CodVendedor = v.CodVendedor
+            ORDER BY s.CodVenta DESC
             """)
 
             sales = [dict(row) for row in cursor.fetchall()]
 
+            """ 
             for s in sales:
-                cursor.execute("""
+            cursor.execute(
 
-                SELECT sd.id, sd.product_id, p.name as product_name, sd.quantity, sd.unit_price, sd.subtotal
-                FROM sale_details sd
-                JOIN products p ON sd.product_id = p.id
-                WHERE sd.sale_id = ?
+            SELECT sd.id, sd.product_id, p.name as product_name, sd.quantity, sd.unit_price, sd.subtotal
+            FROM sale_details sd
+            JOIN products p ON sd.product_id = p.id
+            WHERE sd.sale_id = ?
 
-                """, (s["id"],))
-                s["items"] = [dict(d) for d in cursor.fetchall()]
-
+            , (s["id"],))
+            s["items"] = [dict(d) for d in cursor.fetchall()]
+            """
             return sales
