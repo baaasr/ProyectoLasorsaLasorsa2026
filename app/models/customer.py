@@ -18,7 +18,7 @@ class CustomerModel:
     @staticmethod
     def create(conn: sqlite3.Connection, nombre: str, dni:str,domicilio:str, telefono: Optional[str], mail: Optional[str]) -> int:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO customers (ApellidoyNombre, Documento, Domicilio, Telefono, Mail) VALUES (?,?,?,?,?)", (nombre,dni,domicilio,telefono, mail))
+        cursor.execute("INSERT INTO Compradores (ApellidoyNombre, Documento, Domicilio, Telefono, Mail) VALUES (?,?,?,?,?)", (nombre,dni,domicilio,telefono, mail))
         conn.commit()
         return cursor.lastrowid
 

@@ -18,7 +18,7 @@ class ProductModel:
     @staticmethod
     def create(conn: sqlite3.Connection, codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> int:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO 'Lotes Disponibles' (CodLote, Zona, Superficie, Disponible, Precio_m2) VALUES (?,?,?,?,?)", (codigo, zona, superficie, disponible, precio))
+        cursor.execute("INSERT INTO 'Lotes disponibles' (CodLote, Zona, Superficie, Disponible, Precio_m2) VALUES (?,?,?,?,?)", (codigo, zona, superficie, disponible, precio))
         conn.commit()
         return cursor.lastrowid
 

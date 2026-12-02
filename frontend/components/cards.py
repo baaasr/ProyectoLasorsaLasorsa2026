@@ -7,13 +7,13 @@ class ProductCard(ctk.CTkFrame):
         self,
         master,
         product: Dict,
-        on_edit: Callable[[Dict], None],
-        on_delete: Callable[[int], None]
+      on_edit: Callable[[Dict], None],
+      on_delete: Callable[[str], None]
     ):
         super().__init__(master, corner_radius=8, fg_color=COLORS["bg_card"])
         self.product = product
 
-        info_text = f"#{product['id']}  {product['name']}   |   ${product['price']:.2f}   |   Stock: {product['stock']}"
+        info_text = ( f"{lote['CodLote']}  |  "f"Zona: {lote['Zona']}  |  " f"Superficie: {lote['Superficie']} m²  |  "f"Disponible: {lote['Disponible']}  |  " f"Precio x m²: ${lote['Precio_m2']}")
         self.label = ctk.CTkLabel(self, text=info_text, anchor="w", font=ctk.CTkFont(size=14))
         self.label.pack(side="left", padx=15, pady=10, fill="x", expand=True)
 

@@ -83,8 +83,14 @@ class ProductForm(ctk.CTkFrame):
         self.txt_zona.delete(0, "end")
         self.txt_zona.insert(0, lote["Zona"])
 
-        self.txt_cod.delete(0, "end")
-        self.txt_cod.insert(0, lote["CodLote"])
+        self.txt_superficie.delete(0, "end")
+        self.txt_superficie.insert(0, str(lote["Superficie"]))
+
+        self.txt_disponible.delete(0, "end")
+        self.txt_disponible.insert(0, lote["Disponible"])
+
+        self.txt_precio.delete(0, "end")
+        self.txt_precio.insert(0, str(lote["Precio_m2"]))
 
         self.btn_save.configure(text="Guardar Cambios", fg_color=COLORS["success"])
         self.btn_cancel.pack(padx=20, pady=(5, 0), fill="x")

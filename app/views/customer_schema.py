@@ -16,7 +16,7 @@ class CustomerUpdate(CustomerBase):
 
 
 class CustomerResponse(CustomerBase):
-    id: int
+    CodComprador: int
     
     class Config:
         from_attributes = True

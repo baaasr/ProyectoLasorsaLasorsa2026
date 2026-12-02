@@ -21,7 +21,7 @@ def get_customers_by_name(customer_name:str,db: sqlite3.Connection = Depends(get
 @router.post("/", response_model=CustomerResponse, status_code=status.HTTP_201_CREATED)
 def create_customer(data: CustomerCreate, db: sqlite3.Connection = Depends(get_db_connection)):
     c_id = CustomerModel.create(db, data.name, data.email, data.phone)
-    return {**data.model_dump(), "id": c_id}
+    return {**data.model_dump(), "CodComprador": c_id}
 
 @router.delete("/{customer_id}")
 def delete_customer(customer_id: int, db: sqlite3.Connection = Depends(get_db_connection)):

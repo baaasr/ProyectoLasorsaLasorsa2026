@@ -22,12 +22,12 @@ class ProductController:
 
     @staticmethod
     def create_product(conn: sqlite3.Connection, data: ProductCreate):
-        new_id = ProductModel.create(conn, data.CodLote,data.Zona ,data.Superficie ,data.Disponible, data.Precio_m2)
+        new_id = ProductModel.create(conn, data.CodLote,data.Zona ,data.Superficie ,data.Disponible , data.Precio_m2)
         return{**data.model_dump()}
 
     @staticmethod
     def update_product(conn: sqlite3.Connection, product_id: str ,data: ProductUpdate):
-        update = ProductModel.update(conn, product_id, data.zona, data.superficie, data.disponible,data.precio)
+        update = ProductModel.update(conn, product_id, data.Zona, data.Superficie, data.Disponible,data.Precio_m2)
         if not update:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
