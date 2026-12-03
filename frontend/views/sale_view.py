@@ -66,12 +66,22 @@ class SaleView(ctk.CTkFrame):
         )
         self.cb_vendedor.pack(padx=20, pady=8, fill="x")
 
+        self.load_vendedores()
+
         self.txt_fecha = ctk.CTkEntry(
             self.checkout_frame,
             placeholder_text="Fecha de venta (DD/MM/AAAA)"
         )
         self.txt_fecha.pack(padx=20, pady=8, fill="x")
         self.txt_fecha.insert(0, __import__("datetime").date.today().strftime("%d/%m/%Y"))
+
+        self.cb_forma_pago = ctk.CTkComboBox(
+            self.checkout_frame,
+            values=["Efectivo", "Cuotas"],
+            state="readonly"
+        )
+        self.cb_forma_pago.pack(padx=20, pady=8, fill="x")
+        self.cb_forma_pago.set("Efectivo")
 
         btn_process = ctk.CTkButton(self.checkout_frame, text="Confirmar Venta", command=self.process_sale, fg_color=COLORS["success"])
         btn_process.pack(padx=20, pady=(5, 15), fill="x")
@@ -122,8 +132,12 @@ class SaleView(ctk.CTkFrame):
                 anchor="w",
                 fg_color="transparent",
                 text_color=("black", "white"),
-                hover_color=COLORS["hover"],
-                command=lambda b=btn: self.load_option(self.cb_customers, b, self.sf_customers)
+                hover_color=COLORS["hover"]
+            )
+            btn.configure(
+                command=lambda b=btn: self.load_option(
+                    self.cb_customers, b, self.sf_customers
+                )
             )
             btn.pack(fill="x", padx=5, pady=2)
 
@@ -170,9 +184,84 @@ class SaleView(ctk.CTkFrame):
             )
             p_button.pack(anchor="w", padx=8, pady=2)
 
-    def load_option(self,entry:ctk.CTkEntry,buttom:ctk.CTkButton,sf:ctk.CTkScrollableFrame):
-         entry.set(buttom.cget("text"))
-         sf.pack_forget()
+    def load_vendedores(self):
+        vendedores, err = VendedorService.get_all()
+
+        if err:
+            messagebox.showerror("Error", f"No se pudieron cargar los vendedores: {err}")
+            return
+
+        self.vendedores_data = {
+            v["ApellidoyNombre"]: v["CodVendedor"]
+            for v in vendedores
+        }
+
+        self.cb_vendedor.configure(
+            values=list(self.vendedores_data.keys())
+        )
+
+    def load_option(self, entry, button, sf): 
+        entry.delete(0, "end")
+        entry.insert(0, button.cget("text"))
+        sf.pack_forget()
+
+    def get_selected_customer_id(self):
+        selected_name = self.cb_customers.get()
+        return self.customers_data.get(selected_name)
+    
+    def get_selected_product_id(self):
+        selected_product = self.cb_products.get()
+        return self.products_data.get(selected_product)
+
+    def get_selected_salesman_id(self):
+        selected_salesman = self.cb_vendedor.get()
+        return self.vendedores_data.get(selected_salesman)
+
+    def process_sale(self):
+        cod_comprador = self.get_selected_customer_id()
+        cod_lote = self.get_selected_product_id()
+        cod_vendedor = self.get_selected_salesman_id()
+        fecha = self.txt_fecha.get().strip()
+        forma_pago = self.cb_forma_pago.get()
+
+        if not cod_comprador:
+            messagebox.showwarning("Atención", "Seleccioná un cliente.")
+            return
+
+        if not cod_lote:
+            messagebox.showwarning("Atención", "Seleccioná un lote.")
+            return
+
+        if not cod_vendedor:
+            messagebox.showwarning("Atención", "Seleccioná un vendedor.")
+            return
+
+        if not fecha:
+            messagebox.showwarning("Atención", "Ingresá la fecha de venta.")
+            return
+
+        if forma_pago not in ["Efectivo", "Cuotas"]:
+            messagebox.showwarning("Atención", "Seleccioná una forma de pago válida.")
+            return
+
+        success, err = SaleService.create_sale(
+            cod_lote,
+            fecha,
+            cod_vendedor,
+            cod_comprador,
+            forma_pago
+        )
+
+        if success:
+            messagebox.showinfo("Venta", "¡Venta registrada correctamente!")
+
+            self.cb_customers.delete(0, "end")
+            self.cb_products.delete(0, "end")
+
+            self.load_dropdowns()
+            self.load_sales_history()
+        else:
+            messagebox.showerror("Error", f"No se pudo registrar la venta:\n{err}")
     
     def show_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))
@@ -201,4 +290,5 @@ class SaleView(ctk.CTkFrame):
     def refresh(self):
         """Actualiza todos los datos de la vista al enfocarla."""
         self.load_dropdowns()
+        self.load_vendedores()
         self.load_sales_history()
