@@ -31,9 +31,18 @@ class SaleView(ctk.CTkFrame):
         self.sf_customers = ctk.CTkScrollableFrame(self.checkout_frame, label_text="")
         self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
         self.sf_customers.pack_forget()
-
-        self.cb_customers.bind("<Enter>", self.load_customers())
-        self.cb_customers.bind("<Leave>", self.hide_scrollable_frame(self.sf_customers))
+        self.cb_customers.bind(
+            "<Enter>",
+            lambda event: (
+                self.load_customers(),
+                self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+            )
+        )
+        self.cb_customers.bind(
+            "<Leave>", lambda event: self.hide_scrollable_frame(self.sf_customers)
+        )
+        """         self.cb_customers.bind("<Enter>", self.load_customers())
+        self.cb_customers.bind("<Leave>", self.hide_scrollable_frame(self.sf_customers)) """
 
         #Barra de busqueda de productos
         text_var_2 = ctk.StringVar()
@@ -45,9 +54,14 @@ class SaleView(ctk.CTkFrame):
         self.sf_products = ctk.CTkScrollableFrame(self.checkout_frame, label_text="")
         self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
         self.sf_products.pack_forget()
-
-        self.cb_products.bind("<Enter>", self.load_products())
-        self.cb_products.bind("<Leave>", self.hide_scrollable_frame(self.sf_products))
+        self.cb_products.bind(
+            "<Enter>", lambda event: self.load_products()
+        )
+        self.cb_products.bind(
+            "<Leave>", lambda event: self.hide_scrollable_frame(self.sf_products)
+        )
+        # self.cb_products.bind("<Enter>", self.load_products())
+        # self.cb_products.bind("<Leave>", self.hide_scrollable_frame(self.sf_products))
 
         self.lbl_lote = ctk.CTkLabel(
         self.checkout_frame,
@@ -114,7 +128,7 @@ class SaleView(ctk.CTkFrame):
         else:
             filters = [
                 c for c in customers
-                if name in c["ApellidoyNombre"].lower()
+                if name in f"#{c['CodComprador']} - {c['ApellidoyNombre']}".lower()
             ]
 
         self.customers_data = {
@@ -141,6 +155,7 @@ class SaleView(ctk.CTkFrame):
             )
             btn.pack(fill="x", padx=5, pady=2)
 
+
     def load_products(self):
         prods, err = ProductService.get_all()
 
@@ -154,7 +169,7 @@ class SaleView(ctk.CTkFrame):
         else:
             filters = [
                 p for p in prods
-                if name in p["CodLote"].lower()
+                if name in f"#{p['CodLote']} - {p['Zona']} ({p['Superficie']} m²)".lower()
             ]
 
         self.products_data = {
@@ -183,6 +198,7 @@ class SaleView(ctk.CTkFrame):
                 )
             )
             p_button.pack(anchor="w", padx=8, pady=2)
+
 
     def load_vendedores(self):
         vendedores, err = VendedorService.get_all()
@@ -265,27 +281,54 @@ class SaleView(ctk.CTkFrame):
     
     def show_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+    def hide_scrollable_frame(self, sf: ctk.CTkScrollableFrame):
+         sf.pack_forget()
 
-    def hide_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
+    """     def hide_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))
-    
+     """
   
     def load_sales_history(self):
         for w in self.scroll.winfo_children():
             w.destroy()
 
-        sales, _ = SaleService.get_all()
+        sales, err = SaleService.get_all()
+
+        if err:
+            messagebox.showerror("Error", f"No se pudo cargar el historial: {err}")
+            return
+
         if not sales:
+            ctk.CTkLabel(
+                self.scroll,
+                text="Todavía no hay ventas registradas."
+            ).pack(pady=10)
             return
 
         for s in sales:
-            card = ctk.CTkFrame(self.scroll, corner_radius=8, fg_color=COLORS["bg_card"])
+            card = ctk.CTkFrame(
+                self.scroll,
+                corner_radius=8,
+                fg_color=COLORS["bg_card"]
+            )
             card.pack(fill="x", padx=5, pady=5)
 
-            ctk.CTkLabel(card, text=f"Venta #{s['id']} | Cliente: {s['customer_name']} | Fecha: {s['date']} | Total: ${s['total']:.2f}", font=ctk.CTkFont(size=13, weight="bold")).pack(anchor="w", padx=10, pady=(8, 4))
+            texto = (
+                f"Venta #{s['CodVenta']} | "
+                f"Lote: {s['CodLote']} | "
+                f"Fecha: {s['FechaVenta']}\n"
+                f"Cliente: {s['comprador']} | "
+                f"Vendedor: {s['vendedor']}\n"
+                f"Total: ${s['Total']:.2f} | "
+                f"Forma de pago: {s['FormaPago']}"
+            )
 
-            details_text = " | ".join([f"{item['product_name']} (x{item['quantity']} a ${item['unit_price']:.2f})" for item in s["items"]])
-            ctk.CTkLabel(card, text=f"Detalle: {details_text}", text_color=COLORS["muted_text"], font=ctk.CTkFont(size=12)).pack(anchor="w", padx=10, pady=(0, 8))
+            ctk.CTkLabel(
+                card,
+                text=texto,
+                font=ctk.CTkFont(size=13),
+                justify="left"
+            ).pack(anchor="w", padx=10, pady=10)
 
     def refresh(self):
         """Actualiza todos los datos de la vista al enfocarla."""
