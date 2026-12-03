@@ -11,7 +11,7 @@ class ProductForm(ctk.CTkFrame):
         self.title_lbl = ctk.CTkLabel(self, text="Datos del Lote", font=ctk.CTkFont(size=18, weight="bold"))
         self.title_lbl.pack(padx=20, pady=(20, 15))
 
-        self.txt_cod = ctk.CTkEntry(self, placeholder_text="Codigo de Lote")
+        self.txt_cod = ctk.CTkEntry(self, placeholder_text="Código de Lote")
         self.txt_cod.pack(padx=20, pady=8, fill="x")
 
         self.txt_zona = ctk.CTkEntry(self, placeholder_text="Zona")
@@ -28,7 +28,7 @@ class ProductForm(ctk.CTkFrame):
         self.txt_disponible.pack(padx=20, pady=8, fill="x")
         self.txt_disponible.set("SI")
 
-        self.txt_precio = ctk.CTkEntry(self, placeholder_text="precio x m2")
+        self.txt_precio = ctk.CTkEntry(self, placeholder_text="Precio por m²")
         self.txt_precio.pack(padx=20, pady=8, fill="x")
 
 

@@ -13,7 +13,7 @@ class ProductCard(ctk.CTkFrame):
         super().__init__(master, corner_radius=8, fg_color=COLORS["bg_card"])
         self.product = product
 
-        info_text = ( f"{product['CodLote']}  |  "f"Zona: {product['Zona']}  |  " f"Superficie: {product['Superficie']} m²  |  "f"Disponible: {product['Disponible']}  |  " f"Precio x m²: ${product['Precio_m2']}")
+        info_text = ( f"{product['CodLote']}  |  "f"Zona: {product['Zona']}  |  " f"Superficie: {product['Superficie']} m²  |  "f"Disponible: {product['Disponible']}  |  "f"Precio por m²: ${product['Precio_m2']}")
         self.label = ctk.CTkLabel(self, text=info_text, anchor="w", font=ctk.CTkFont(size=14))
         self.label.pack(side="left", padx=15, pady=10, fill="x", expand=True)
 

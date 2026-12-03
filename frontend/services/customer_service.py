@@ -18,10 +18,10 @@ class CustomerService:
     @staticmethod
     def get_all_by_name(customer_name:str) -> Tuple[Optional[List[Dict]], Optional[str]]:
         try:
-            res = requests.get(f"{API_CUSTOMERS_URL}/{customer_name}",timeout=5)
+            res = requests.get(f"{API_CUSTOMERS_URL}/{customer_name}", timeout=5)
             if res.status_code == 200:
                 return res.json(), None
-            return None, res.json().get("detail", "Error cargando clientes")
+            return None, res.json().get("detail", "Error cargando compradores")
         except requests.exceptions.RequestException as e:
             return None, f"Error de red: {e}"
     @staticmethod

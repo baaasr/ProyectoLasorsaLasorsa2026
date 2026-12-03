@@ -1,7 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
-
+from typing import Optional
 from frontend.services.product_service import ProductService
 from frontend.components.forms import ProductForm
 from frontend.components.cards import ProductCard
