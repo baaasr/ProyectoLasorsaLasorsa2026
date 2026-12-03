@@ -60,7 +60,7 @@ class CustomerView(ctk.CTkFrame):
             card.pack(fill="x", padx=5, pady=5)
 
             ctk.CTkLabel(card,text=f"#{c['CodComprador']} | {c['ApellidoyNombre']} | DNI: {c['Documento']} | {c['Domicilio']} | Tel: {c['Telefono']} | {c['Mail']}", anchor="w").pack(side="left", padx=15, pady=10, fill="x", expand=True)
-            ctk.CTkButton(card, text="Eliminar", width=70, fg_color=COLORS["danger"], command=lambda cid=c["CodComprador"]: self.delete_customer(cid)
+            ctk.CTkButton( card, text="Eliminar", width=70,fg_color=COLORS["danger"],command=lambda cid=c["CodComprador"]: self.delete_customer(cid)).pack(side="right", padx=10, pady=8)
 
     def save_customer(self):
         name = self.txt_name.get().strip()
