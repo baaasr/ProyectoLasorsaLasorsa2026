@@ -12,7 +12,6 @@ router = APIRouter(prefix="/customers", tags=["Customers"])
 def get_customers(db: sqlite3.Connection = Depends(get_db_connection)):
     return [dict(r) for r in CustomerModel.get_all(db)]
 
-#@router.get("/", response_model=List[CustomerResponse])
 @router.get("/{customer_name}")
 def get_customers_by_name(customer_name:str,db: sqlite3.Connection = Depends(get_db_connection)):
     return [dict(r) for r in CustomerModel.get_all_by_name(db,customer_name)]

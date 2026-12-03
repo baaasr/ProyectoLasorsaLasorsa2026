@@ -5,7 +5,7 @@ from frontend.services.customer_service import CustomerService
 from frontend.services.product_service import ProductService
 from frontend.config import COLORS
 from frontend.services.salesman_service import VendedorService
-from datetime import datetime
+from datetime import datetime, date
 
 
 class SaleView(ctk.CTkFrame):
@@ -90,7 +90,7 @@ class SaleView(ctk.CTkFrame):
             placeholder_text="Fecha de venta (DD/MM/AAAA)"
         )
         self.txt_fecha.pack(padx=20, pady=8, fill="x")
-        self.txt_fecha.insert(0, __import__("datetime").date.today().strftime("%d/%m/%Y"))
+        self.txt_fecha.insert(0, date.today().strftime("%d/%m/%Y"))
         self.txt_fecha.configure(state="readonly")
 
         self.cb_forma_pago = ctk.CTkComboBox(
@@ -112,8 +112,7 @@ class SaleView(ctk.CTkFrame):
         self.scroll = ctk.CTkScrollableFrame(self.history_frame)
         self.scroll.pack(fill="both", expand=True, padx=15, pady=(0, 15))
 
-        #self.load_dropdowns()
-        self.load_sales_history()
+
 
     def load_dropdowns(self,*args):
        self.load_customers()
@@ -243,7 +242,7 @@ class SaleView(ctk.CTkFrame):
         forma_pago = self.cb_forma_pago.get()
 
         if not cod_comprador:
-            messagebox.showwarning("Atención", "Seleccioná un cliente.")
+            messagebox.showwarning("Atención", "Seleccioná un comprador.")
             return
 
         if not cod_lote:
@@ -289,10 +288,10 @@ class SaleView(ctk.CTkFrame):
         else:
             messagebox.showerror("Error", f"No se pudo registrar la venta:\n{err}")
     
-    def show_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
+    """     def show_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))
     def hide_scrollable_frame(self, sf: ctk.CTkScrollableFrame):
-         sf.pack_forget()
+         sf.pack_forget() """
 
     """     def hide_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))

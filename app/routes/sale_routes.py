@@ -16,6 +16,6 @@ def get_sales(db: sqlite3.Connection = Depends(get_db_connection)):
 def create_sale(data: SaleCreate, db: sqlite3.Connection = Depends(get_db_connection)):
     items = {"CodLote": data.CodLote}
 
-    sale_id = SaleModel.create_transaction(db, data.CodComprador, data.CodVendedor, items, data.FechaVenta, data.FormaPago    )
+    sale_id = SaleModel.create_transaction(db, data.CodComprador, data.CodVendedor, items, data.FechaVenta, data.FormaPago)
 
     return {"message": "Venta procesada exitosamente", "sale_id": sale_id}

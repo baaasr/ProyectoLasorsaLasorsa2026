@@ -20,8 +20,6 @@ class CustomerService:
         try:
             res = requests.get(f"{API_CUSTOMERS_URL}/{customer_name}",timeout=5)
             if res.status_code == 200:
-                print(res)
-                print("Resultados encontrados")
                 return res.json(), None
             return None, res.json().get("detail", "Error cargando clientes")
         except requests.exceptions.RequestException as e:

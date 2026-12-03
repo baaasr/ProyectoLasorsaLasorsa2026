@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-from typing import Optional, Dict
+
 
 from frontend.services.product_service import ProductService
 from frontend.components.forms import ProductForm
@@ -26,7 +26,7 @@ class ProductView(ctk.CTkFrame):
         header_frame = ctk.CTkFrame(self.list_container, fg_color="transparent")
         header_frame.pack(fill="x", padx=15, pady=15)
 
-        title = ctk.CTkLabel(header_frame, text="Catálogo de Productos", font=ctk.CTkFont(size=20, weight="bold"))
+        title = ctk.CTkLabel(header_frame, text="Catálogo de Lotes", font=ctk.CTkFont(size=20, weight="bold"))
         title.pack(side="left")
 
         btn_refresh = ctk.CTkButton(header_frame, text="Actualizar", width=90, command=self.load_data)
@@ -35,7 +35,6 @@ class ProductView(ctk.CTkFrame):
         self.scroll_area = ctk.CTkScrollableFrame(self.list_container)
         self.scroll_area.pack(fill="both", expand=True, padx=15, pady=(0, 15))
 
-        self.load_data()
 
     def load_data(self):
         for widget in self.scroll_area.winfo_children():
@@ -47,7 +46,7 @@ class ProductView(ctk.CTkFrame):
             return
 
         if not products:
-            empty_lbl = ctk.CTkLabel(self.scroll_area, text="No hay productos registrados.", text_color=COLORS["muted_text"])
+            empty_lbl = ctk.CTkLabel(self.scroll_area, text="No hay Lotes registrados.", text_color=COLORS["muted_text"])
             empty_lbl.pack(pady=20)
             return
 
