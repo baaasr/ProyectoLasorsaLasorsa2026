@@ -5,6 +5,7 @@ from frontend.services.customer_service import CustomerService
 from frontend.services.product_service import ProductService
 from frontend.config import COLORS
 from frontend.services.salesman_service import VendedorService
+from datetime import datetime
 
 class SaleView(ctk.CTkFrame):
     def __init__(self, master):
@@ -22,7 +23,7 @@ class SaleView(ctk.CTkFrame):
 
         ctk.CTkLabel(self.checkout_frame, text="Nueva Venta", font=ctk.CTkFont(size=18, weight="bold")).pack(padx=20, pady=(20, 15))
         text_var = ctk.StringVar()
-        text_var.trace_add("write", self.load_dropdowns)
+        text_var.trace_add("write", lambda *args: self.load_customers())
 
         #Barra de busqueda de clientes
         self.cb_customers = ctk.CTkEntry(self.checkout_frame, textvariable=text_var,placeholder_text="Cliente")
@@ -38,15 +39,13 @@ class SaleView(ctk.CTkFrame):
                 self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
             )
         )
-        self.cb_customers.bind(
-            "<Leave>", lambda event: self.hide_scrollable_frame(self.sf_customers)
-        )
+
         """         self.cb_customers.bind("<Enter>", self.load_customers())
         self.cb_customers.bind("<Leave>", self.hide_scrollable_frame(self.sf_customers)) """
 
         #Barra de busqueda de productos
         text_var_2 = ctk.StringVar()
-        text_var_2.trace_add("write", self.load_dropdowns)
+        text_var_2.trace_add("write", lambda *args: self.load_products())
         
         self.cb_products = ctk.CTkEntry(self.checkout_frame, textvariable=text_var_2,placeholder_text="Producto")
         self.cb_products.pack(padx=20, pady=8, fill="x")
@@ -55,11 +54,13 @@ class SaleView(ctk.CTkFrame):
         self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
         self.sf_products.pack_forget()
         self.cb_products.bind(
-            "<Enter>", lambda event: self.load_products()
+            "<Enter>",
+            lambda event: (
+                self.load_products(),
+                self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+            )
         )
-        self.cb_products.bind(
-            "<Leave>", lambda event: self.hide_scrollable_frame(self.sf_products)
-        )
+
         # self.cb_products.bind("<Enter>", self.load_products())
         # self.cb_products.bind("<Leave>", self.hide_scrollable_frame(self.sf_products))
 
@@ -181,8 +182,6 @@ class SaleView(ctk.CTkFrame):
         for widget in self.sf_products.winfo_children():
             widget.destroy()
 
-        self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
-
         if not self.products_data:
             ctk.CTkLabel(
                 self.sf_products,
@@ -254,6 +253,14 @@ class SaleView(ctk.CTkFrame):
 
         if not fecha:
             messagebox.showwarning("Atención", "Ingresá la fecha de venta.")
+            return
+        try:
+            datetime.strptime(fecha, "%d/%m/%Y")
+        except ValueError:
+            messagebox.showwarning(
+                "Atención",
+                "Ingresá una fecha válida con el formato DD/MM/AAAA."
+            )
             return
 
         if forma_pago not in ["Efectivo", "Cuotas"]:

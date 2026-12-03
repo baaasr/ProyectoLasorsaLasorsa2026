@@ -10,4 +10,4 @@ router = APIRouter(prefix="/vendedor", tags=["Vendedor"])
 
 @router.get("/", response_model=List[VendedorResponse])
 def get_vendedores(db: sqlite3.Connection = Depends(get_db_connection)):
-    return VendedorModel.get_all(db)
+    return [dict(v) for v in VendedorModel.get_all(db)]

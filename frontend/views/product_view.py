@@ -83,21 +83,20 @@ class ProductView(ctk.CTkFrame):
         self.form.set_status(success_msg)
         self.form.clear()
         self.load_data()
-        def handle_delete(self, product_id: str):
-            confirm = messagebox.askyesno(
-                "Confirmar",
-                f"¿Estás seguro de eliminar el lote {product_id}?"
-            )
-            if not confirm:
-                return
+    def handle_delete(self, product_id: str):
+        confirm = messagebox.askyesno(
+            "Confirmar",
+            f"¿Estás seguro de eliminar el lote {product_id}?"
+        )
+        if not confirm:
+            return
 
-            ok, err = ProductService.delete(product_id)
-            if not ok:
-                self.form.set_status(err or "Error al eliminar.", is_error=True)
-                return
+        ok, err = ProductService.delete(product_id)
+        if not ok:
+            self.form.set_status(err or "Error al eliminar.", is_error=True)
+            return
 
-            self.form.set_status("Lote eliminado.")
-            self.load_data()
-
+        self.form.set_status("Lote eliminado.")
+        self.load_data()
     def refresh(self):
         self.load_data()
