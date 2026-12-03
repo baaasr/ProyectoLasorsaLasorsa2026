@@ -4,6 +4,7 @@ from frontend.services.sale_service import SaleService
 from frontend.services.customer_service import CustomerService
 from frontend.services.product_service import ProductService
 from frontend.config import COLORS
+from frontend.services.salesman_service import VendedorService
 
 class SaleView(ctk.CTkFrame):
     def __init__(self, master):
@@ -12,7 +13,6 @@ class SaleView(ctk.CTkFrame):
         self.grid_columnconfigure(1, weight=2)
         self.grid_rowconfigure(0, weight=1)
 
-        self.cart_items = []
         self.customers_data = {}
         self.products_data = {}
 
@@ -49,17 +49,29 @@ class SaleView(ctk.CTkFrame):
         self.cb_products.bind("<Enter>", self.load_products())
         self.cb_products.bind("<Leave>", self.hide_scrollable_frame(self.sf_products))
 
-        self.txt_qty = ctk.CTkEntry(self.checkout_frame, placeholder_text="Cantidad")
-        self.txt_qty.pack(padx=20, pady=8, fill="x")
+        self.lbl_lote = ctk.CTkLabel(
+        self.checkout_frame,
+        text="Seleccioná un lote para realizar la venta" )
+        self.lbl_lote.pack(padx=20, pady=8)
 
-        btn_add = ctk.CTkButton(self.checkout_frame, text="Agregar al Carrito", command=self.add_to_cart, fg_color=COLORS["info"])
-        btn_add.pack(padx=20, pady=8, fill="x")
+        self.lbl_vendedor = ctk.CTkLabel(
+        self.checkout_frame,
+            text="Seleccioná un vendedor"
+        )
+        self.lbl_vendedor.pack(padx=20, pady=(8, 2))
 
-        self.cart_box = ctk.CTkTextbox(self.checkout_frame, height=120)
-        self.cart_box.pack(padx=20, pady=8, fill="x")
+        self.cb_vendedor = ctk.CTkComboBox(
+            self.checkout_frame,
+            values=[]
+        )
+        self.cb_vendedor.pack(padx=20, pady=8, fill="x")
 
-        self.lbl_total = ctk.CTkLabel(self.checkout_frame, text="Total: $0.00", font=ctk.CTkFont(size=16, weight="bold"))
-        self.lbl_total.pack(padx=20, pady=8)
+        self.txt_fecha = ctk.CTkEntry(
+            self.checkout_frame,
+            placeholder_text="Fecha de venta (DD/MM/AAAA)"
+        )
+        self.txt_fecha.pack(padx=20, pady=8, fill="x")
+        self.txt_fecha.insert(0, __import__("datetime").date.today().strftime("%d/%m/%Y"))
 
         btn_process = ctk.CTkButton(self.checkout_frame, text="Confirmar Venta", command=self.process_sale, fg_color=COLORS["success"])
         btn_process.pack(padx=20, pady=(5, 15), fill="x")
@@ -81,67 +93,81 @@ class SaleView(ctk.CTkFrame):
 
     def load_customers(self):
         customers, err = CustomerService.get_all()
-         
+
+        if err:
+            return
+
         name = self.cb_customers.get().strip().lower()
 
-        if not self.checkout_frame.focus_get() == self.cb_customers._entry:
+        if self.checkout_frame.focus_get() != self.cb_customers._entry:
             filters = customers
-            #self.sf_customers.pack_forget()
-            #print(filters)
         else:
-            
-            filters = [ c for c in customers if name in c["name"].lower()]
-            #print(filters)
-        self.customers_data = {f"#{c['id']} - {c['name']}": c["id"] for c in filters}
+            filters = [
+                c for c in customers
+                if name in c["ApellidoyNombre"].lower()
+            ]
+
+        self.customers_data = {
+            f"#{c['CodComprador']} - {c['ApellidoyNombre']}": c["CodComprador"]
+            for c in filters
+        }
 
         for widget in self.sf_customers.winfo_children():
-                    widget.destroy()
+            widget.destroy()
 
-        self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
-        
-        if not filters:
-            ctk.CTkLabel(self.sf_customers, text="Sin resultados").pack(pady=10)
-            return
-        
-        for item in self.customers_data:
-            c_button=ctk.CTkButton(self.sf_customers, text=item)
-            c_button.configure(command=lambda b=c_button: self.load_option(self.cb_customers,b,self.sf_customers))
-            c_button.pack( anchor="w", padx=8, pady=2)
+        for customer_name in self.customers_data:
+            btn = ctk.CTkButton(
+                self.sf_customers,
+                text=customer_name,
+                anchor="w",
+                fg_color="transparent",
+                text_color=("black", "white"),
+                hover_color=COLORS["hover"],
+                command=lambda b=btn: self.load_option(self.cb_customers, b, self.sf_customers)
+            )
+            btn.pack(fill="x", padx=5, pady=2)
 
     def load_products(self):
-        #2. Cargar Productos
         prods, err = ProductService.get_all()
-        name = self.cb_products.get().strip().lower()
-        filters = prods
 
-        if not self.checkout_frame.focus_get() == self.cb_products._entry:
+        if err:
+            return
+
+        name = self.cb_products.get().strip().lower()
+
+        if self.checkout_frame.focus_get() != self.cb_products._entry:
             filters = prods
-            #self.sf_products.pack_forget()
-            #print(filters)
         else:
-        
-            filters = [ c for c in prods if name in c["name"].lower()]
-            #print(filters)
+            filters = [
+                p for p in prods
+                if name in p["CodLote"].lower()
+            ]
+
         self.products_data = {
-                    f"#{p['id']} {p['name']} (${p['price']})": {
-                        "id": p["id"], 
-                        "price": p["price"], 
-                        "name": p["name"]
-                    } for p in filters
-                }
+            f"#{p['CodLote']} - {p['Zona']} ({p['Superficie']} m²)": p["CodLote"]
+            for p in filters
+            if p["Disponible"].upper() == "SI"
+        }
 
         for widget in self.sf_products.winfo_children():
-                    widget.destroy()
+            widget.destroy()
 
         self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
-        
-        if not filters:
-            ctk.CTkLabel(self.sf_products, text="Sin resultados").pack(pady=10)
+
+        if not self.products_data:
+            ctk.CTkLabel(
+                self.sf_products,
+                text="No hay lotes disponibles"
+            ).pack(pady=10)
             return
-        
+
         for item in self.products_data:
-            p_button=ctk.CTkButton(self.sf_products, text=item)
-            p_button.configure(command=lambda c=p_button: self.load_option(self.cb_products,c,self.sf_products))
+            p_button = ctk.CTkButton(self.sf_products, text=item)
+            p_button.configure(
+                command=lambda b=p_button: self.load_option(
+                    self.cb_products, b, self.sf_products
+                )
+            )
             p_button.pack(anchor="w", padx=8, pady=2)
 
     def load_option(self,entry:ctk.CTkEntry,buttom:ctk.CTkButton,sf:ctk.CTkScrollableFrame):
@@ -154,56 +180,7 @@ class SaleView(ctk.CTkFrame):
     def hide_scrollable_frame(self,sf:ctk.CTkScrollableFrame):
         sf.pack(fill="both", expand=True, padx=16, pady=(0, 8))
     
-    def add_to_cart(self):
-        selected_prod = self.cb_products.get()
-        qty_str = self.txt_qty.get().strip()
-        print(selected_prod)
-        print(qty_str)
-        print(self.products_data)
-
-        if selected_prod not in self.products_data or not qty_str.isdigit():
-            messagebox.showwarning("Atención", "Seleccioná un producto y una cantidad válida")
-            return
-
-        qty = int(qty_str)
-        if qty <= 0:
-            return
-
-        prod_info = self.products_data[selected_prod]
-        subtotal = prod_info["price"] * qty
-        self.cart_items.append({"product_id": prod_info["id"], "name": prod_info["name"], "quantity": qty, "price": prod_info["price"], "subtotal": subtotal})
-
-        self.update_cart_display()
-        self.txt_qty.delete(0, "end")
-
-    def update_cart_display(self):
-        self.cart_box.delete("1.0", "end")
-        total = 0.0
-        for item in self.cart_items:
-            self.cart_box.insert("end", f"{item['name']} x{item['quantity']} = ${item['subtotal']:.2f}\n")
-            total += item["subtotal"]
-        self.lbl_total.configure(text=f"Total: ${total:.2f}")
-
-    def process_sale(self):
-        selected_cust = self.cb_customers.get()
-        if selected_cust not in self.customers_data or not self.cart_items:
-            messagebox.showwarning("Atención", "Debe seleccionar un cliente y tener productos en el carrito")
-            return
-
-        customer_id = self.customers_data[selected_cust]
-        items_payload = [{"product_id": i["product_id"], "quantity": i["quantity"]} for i in self.cart_items]
-
-        ok, err = SaleService.create_sale(customer_id, items_payload)
-        if not ok:
-            messagebox.showerror("Error", err)
-            return
-
-        messagebox.showinfo("Éxito", "Venta procesada con éxito")
-        self.cart_items.clear()
-        self.update_cart_display()
-        self.load_dropdowns()
-        self.load_sales_history()
-
+  
     def load_sales_history(self):
         for w in self.scroll.winfo_children():
             w.destroy()

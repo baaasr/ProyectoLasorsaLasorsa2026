@@ -16,7 +16,7 @@ class ProductModel:
         return cursor.fetchone()
 
     @staticmethod
-    def create(conn: sqlite3.Connection, codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> int:
+    def create(conn: sqlite3.Connection, codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> str:
         cursor = conn.cursor()
         cursor.execute("INSERT INTO 'Lotes disponibles' (CodLote, Zona, Superficie, Disponible, Precio_m2) VALUES (?,?,?,?,?)", (codigo, zona, superficie, disponible, precio))
         conn.commit()
@@ -24,10 +24,10 @@ class ProductModel:
 
     @staticmethod
     def update(conn: sqlite3.Connection,codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> bool:
-            cursor = conn.cursor()
-            cursor.execute("UPDATE 'Lotes disponibles' SET Zona = ?, Superficie = ?, Disponible = ?, Precio_m2= ? WHERE CodLote = ?", (zona, superficie, disponible, precio, codigo))
-            conn.commit()
-            return cursor.rowcount > 0
+        cursor = conn.cursor()
+        cursor.execute("UPDATE 'Lotes disponibles' SET Zona = ?, Superficie = ?, Disponible = ?, Precio_m2= ? WHERE CodLote = ?", (zona, superficie, disponible, precio, codigo))
+        conn.commit()
+        return cursor.rowcount > 0
     
     @staticmethod
     def delete(conn: sqlite3.Connection, codigo: str) -> bool:

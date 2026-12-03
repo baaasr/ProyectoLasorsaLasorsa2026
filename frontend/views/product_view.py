@@ -60,13 +60,21 @@ class ProductView(ctk.CTkFrame):
             )
             card.pack(fill="x", padx=5, pady=5)
 
-    def handle_save(self, prod_id: Optional[int], name: str, price: float, stock: int):
+    def handle_save(
+        self,
+        prod_id: Optional[str],
+        cod: str,
+        zona: str,
+        superficie: int,
+        disponible: str,
+        precio: int
+    ):
         if prod_id is None:
-            _, err = ProductService.create(name, price, stock)
-            success_msg = "Producto agregado correctamente."
+            _, err = ProductService.create(cod, zona, superficie, disponible, precio)
+            success_msg = "Lote agregado correctamente."
         else:
-            _, err = ProductService.update(prod_id, name, price, stock)
-            success_msg = "Producto actualizado correctamente."
+            _, err = ProductService.update(prod_id, zona, superficie, disponible, precio)
+            success_msg = "Lote actualizado correctamente."
 
         if err:
             self.form.set_status(err, is_error=True)
@@ -75,9 +83,11 @@ class ProductView(ctk.CTkFrame):
         self.form.set_status(success_msg)
         self.form.clear()
         self.load_data()
-
-    def handle_delete(self, product_id: int):
-        confirm = messagebox.askyesno("Confirmar", f"¿Estás seguro de eliminar el producto #{product_id}?")
+        def handle_delete(self, product_id: str):
+        confirm = messagebox.askyesno(
+            "Confirmar",
+            f"¿Estás seguro de eliminar el lote {product_id}?"
+        )
         if not confirm:
             return
 
@@ -86,7 +96,7 @@ class ProductView(ctk.CTkFrame):
             self.form.set_status(err or "Error al eliminar.", is_error=True)
             return
 
-        self.form.set_status("Producto eliminado.")
+        self.form.set_status("Lote eliminado.")
         self.load_data()
 
     def refresh(self):

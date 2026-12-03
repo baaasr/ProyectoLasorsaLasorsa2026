@@ -76,6 +76,7 @@ class ProductForm(ctk.CTkFrame):
 
     def populate(self, lote: Dict):
         self.current_editing_cod = lote["CodLote"]
+        self.txt_cod.configure(state="disabled")   
 
         self.txt_cod.delete(0, "end")
         self.txt_cod.insert(0, lote["CodLote"])
@@ -98,6 +99,7 @@ class ProductForm(ctk.CTkFrame):
 
     def clear(self):
         self.current_editing_cod = None
+        self.txt_cod.configure(state="normal")
         self.txt_cod.delete(0, "end")
         self.txt_zona.delete(0, "end")
         self.txt_superficie.delete(0, "end")

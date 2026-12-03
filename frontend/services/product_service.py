@@ -16,29 +16,40 @@ class ProductService:
             return None, f"Sin conexión con el servidor: {e}"
 
     @staticmethod
-    def create(name: str, price: float, stock: int) -> Tuple[Optional[Dict], Optional[str]]:
-        payload = {"name": name, "price": price, "stock": stock}
+    def create(cod: str, zona: str, superficie: int, disponible: str, precio: int):
+        payload = {
+            "CodLote": cod,
+            "Zona": zona,
+            "Superficie": superficie,
+            "Disponible": disponible,
+            "Precio_m2": precio
+        }
         try:
             res = requests.post(f"{API_PRODUCTS_URL}/", json=payload, timeout=5)
             if res.status_code == 201:
                 return res.json(), None
-            return None, f"Error {res.status_code}: No se pudo crear el producto"
+            return None, f"Error {res.status_code}: {res.text}"
         except requests.exceptions.RequestException as e:
             return None, f"Error de red: {e}"
 
     @staticmethod
-    def update(product_id: int, name: str, price: float, stock: int) -> Tuple[Optional[Dict], Optional[str]]:
-        payload = {"name": name, "price": price, "stock": stock}
+    def update(product_id: str, zona: str, superficie: int, disponible: str, precio: int):
+        payload = {
+            "Zona": zona,
+            "Superficie": superficie,
+            "Disponible": disponible,
+            "Precio_m2": precio
+        }
         try:
             res = requests.put(f"{API_PRODUCTS_URL}/{product_id}", json=payload, timeout=5)
             if res.status_code == 200:
                 return res.json(), None
-            return None, f"Error {res.status_code}: No se pudo actualizar"
+            return None, f"Error {res.status_code}: {res.text}"
         except requests.exceptions.RequestException as e:
             return None, f"Error de red: {e}"
 
     @staticmethod
-    def delete(product_id: int) -> Tuple[bool, Optional[str]]:
+    def delete(product_id: str) -> Tuple[bool, Optional[str]]:
         try:
             res = requests.delete(f"{API_PRODUCTS_URL}/{product_id}", timeout=5)
             if res.status_code == 200:
