@@ -14,6 +14,8 @@ def get_sales(db: sqlite3.Connection = Depends(get_db_connection)):
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def create_sale(data: SaleCreate, db: sqlite3.Connection = Depends(get_db_connection)):
-    items_dicts = [i.model_dump() for i in data.items]
-    sale_id = SaleModel.create_transaction(db, data.customer_id, items_dicts)
+    items = {"CodLote": data.CodLote}
+
+    sale_id = SaleModel.create_transaction(db, data.CodComprador, data.CodVendedor, items, data.FechaVenta, data.FormaPago    )
+
     return {"message": "Venta procesada exitosamente", "sale_id": sale_id}

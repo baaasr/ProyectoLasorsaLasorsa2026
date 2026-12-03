@@ -22,7 +22,7 @@ class ProductController:
 
     @staticmethod
     def create_product(conn: sqlite3.Connection, data: ProductCreate):
-        new_id = ProductModel.create(conn, data.CodLote,data.Zona ,data.Superficie ,data.Disponible , data.Precio_m2)
+        ProductModel.create(conn, data.CodLote,data.Zona ,data.Superficie ,data.Disponible , data.Precio_m2)
         return{**data.model_dump()}
 
     @staticmethod

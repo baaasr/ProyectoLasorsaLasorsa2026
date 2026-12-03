@@ -11,7 +11,7 @@ class VendedorUpdate(VendedorBase):
     pass
 
 class VendedorResponse(VendedorBase):
-    id: int
+    CodVendedor: int
 
     class Config:
         from_attributes = True

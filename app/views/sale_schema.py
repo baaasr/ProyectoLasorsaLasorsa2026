@@ -1,15 +1,20 @@
 from pydantic import BaseModel , Field
-from typing import List
 
 class SaleCreate(BaseModel):
-    Cod_Lote: str = Field(None)
-    FechaVenta: str=Field(None)
-    CodVendedor: int=Field(..., gt=0)
-    CodComprador: int=Field(..., gt=0)
-    FormaPago: str=Field(None)
+    CodLote: str = Field(..., min_length=1)
+    FechaVenta: str
+    CodVendedor: int = Field(..., gt=0)
+    CodComprador: int = Field(..., gt=0)
+    FormaPago: str
 
 class SaleResponse(BaseModel):
-    id:int 
-    
+    CodVenta: int
+    CodLote: str
+    FechaVenta: str
+    comprador: str
+    vendedor: str
+    Total: float
+    FormaPago: str
+
     class Config:
         from_attributes = True

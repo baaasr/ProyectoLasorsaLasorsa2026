@@ -20,7 +20,7 @@ class ProductModel:
         cursor = conn.cursor()
         cursor.execute("INSERT INTO 'Lotes disponibles' (CodLote, Zona, Superficie, Disponible, Precio_m2) VALUES (?,?,?,?,?)", (codigo, zona, superficie, disponible, precio))
         conn.commit()
-        return cursor.lastrowid
+        return codigo
 
     @staticmethod
     def update(conn: sqlite3.Connection,codigo: str, zona: str, superficie: int, disponible: str, precio: int) -> bool:

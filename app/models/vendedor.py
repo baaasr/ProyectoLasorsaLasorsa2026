@@ -12,5 +12,5 @@ class VendedorModel:
     @staticmethod
     def get_all_by_name(conn: sqlite3.Connection, name:str) -> List[sqlite3.Row]:
             cursor = conn.cursor()
-            cursor.execute("SELECT CodVendedor, ApellidoyNombre, Categoria FROM Vendedores WHERE ApellidoyNombre LIKE ?",(name,))
+            cursor.execute("SELECT CodVendedor, ApellidoyNombre, Categoria FROM Vendedores WHERE ApellidoyNombre LIKE ?",(f"%{name}%",))
             return cursor.fetchall()

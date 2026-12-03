@@ -12,21 +12,24 @@ class SaleModel:
             cursor.execute("SELECT CodComprador FROM Compradores WHERE CodComprador = ?", (comprador_id,))
             if not cursor.fetchone():
                 raise HTTPException(status_code=404, detail="Comprador no encontrado")
+            
+            cursor.execute("SELECT CodVendedor FROM Vendedores WHERE CodVendedor = ?", (vendedor_id,))
+            if not cursor.fetchone():
+                 raise HTTPException(status_code=404, detail="Vendedor no encontrado")
 
-            total_sale = 0.0
-
-
-            cursor.execute("SELECT CodLote, Zona, Superficie, Disponible,Precio_m2 FROM Lotes disponibles WHERE CodLote = ?", (items["CodLote"],))
+            cursor.execute('SELECT CodLote, Zona, Superficie, Disponible,Precio_m2 FROM "Lotes disponibles" WHERE CodLote = ?', (items["CodLote"],))
             prod = cursor.fetchone()
             if not prod:
                 raise HTTPException(status_code=404, detail=f"El lote {items['CodLote']} no existe")
+            if prod["Disponible"] != "SI":
+             raise HTTPException(status_code=400, detail="El lote no está disponible para la venta")
 
-            total_sale = prod["price"] * items["Superficie"]
+            total_sale = prod["Precio_m2"] * prod["Superficie"]
             
-            cursor.execute("INSERT INTO Ventas (CodLote,FechaVenta,CodVendedor,CodComprador,Total,FormaPago) VALUES (?,?,?,?,?,?)", (items['CodLote'],fecha, vendedor_id,comprador_id, total_sale,pago))
+            cursor.execute('INSERT INTO Ventas (CodLote,FechaVenta,CodVendedor,CodComprador,Total,FormaPago) VALUES (?,?,?,?,?,?)', (items['CodLote'],fecha, vendedor_id,comprador_id, total_sale,pago))
             sale_id = cursor.lastrowid
 
-            cursor.execute("UPDATE Lotes disponibles SET Disponible = ? WHERE CodLote = ?", ('NO',items['CodLote']))
+            cursor.execute('UPDATE "Lotes disponibles" SET Disponible = ? WHERE CodLote = ?', ('NO',items['CodLote']))
 
             conn.commit()
             return sale_id
@@ -40,7 +43,7 @@ class SaleModel:
             cursor = conn.cursor()
             cursor.execute("""
             
-            SELECT s.CodVenta, s.CodLote, s.FechaVenta, c.ApellidoyNombre as comprador, v.ApellidoYNombre as vendedor, s.Total, s.FormaPago
+            SELECT s.CodVenta, s.CodLote, s.FechaVenta, c.ApellidoyNombre as comprador, v.ApellidoyNombre as vendedor, s.Total, s.FormaPago
             FROM Ventas s
             JOIN Compradores c ON s.CodComprador = c.CodComprador
             JOIN Vendedores v ON s.CodVendedor = v.CodVendedor
@@ -49,16 +52,4 @@ class SaleModel:
 
             sales = [dict(row) for row in cursor.fetchall()]
 
-            """ 
-            for s in sales:
-            cursor.execute(
-
-            SELECT sd.id, sd.product_id, p.name as product_name, sd.quantity, sd.unit_price, sd.subtotal
-            FROM sale_details sd
-            JOIN products p ON sd.product_id = p.id
-            WHERE sd.sale_id = ?
-
-            , (s["id"],))
-            s["items"] = [dict(d) for d in cursor.fetchall()]
-            """
             return sales
