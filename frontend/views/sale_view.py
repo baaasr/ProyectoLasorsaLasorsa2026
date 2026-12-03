@@ -34,13 +34,15 @@ class SaleView(ctk.CTkFrame):
         self.sf_customers.pack(fill="x", padx=16, pady=(0, 8))
         self.sf_customers.pack_forget()
         self.cb_customers.bind(
-            "<Enter>",
+            "<Button-1>",
             lambda event: (
                 self.load_customers(),
                 self.sf_customers.pack(fill="x", padx=16, pady=(0, 8), before=self.cb_products)
             )
         )
-
+        self.cb_customers.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_customers, self.sf_customers))
+        self.cb_customers._entry.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_customers, self.sf_customers))
+        self.sf_customers.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_customers, self.sf_customers))
         """         self.cb_customers.bind("<Enter>", self.load_customers())
         self.cb_customers.bind("<Leave>", self.hide_scrollable_frame(self.sf_customers)) """
 
@@ -55,13 +57,15 @@ class SaleView(ctk.CTkFrame):
         self.sf_products.pack(fill="x", padx=16, pady=(0, 8))
         self.sf_products.pack_forget()
         self.cb_products.bind(
-            "<Enter>",
+            "<Button-1>",
             lambda event: (
                 self.load_products(),
                 self.sf_products.pack(fill="x", padx=16, pady=(0, 8), before=self.lbl_lote)
             )
         )
-
+        self.cb_products.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_products, self.sf_products))
+        self.cb_products._entry.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_products, self.sf_products))
+        self.sf_products.bind("<Leave>", lambda event: self.hide_dropdown(event, self.cb_products, self.sf_products))
         # self.cb_products.bind("<Enter>", self.load_products())
         # self.cb_products.bind("<Leave>", self.hide_scrollable_frame(self.sf_products))
 
@@ -149,7 +153,7 @@ class SaleView(ctk.CTkFrame):
                 anchor="w",
                 fg_color="transparent",
                 text_color=("black", "white"),
-                hover_color=COLORS["hover"]
+                hover_color=COLORS["primary_hover"]
             )
             btn.configure(
                 command=lambda b=btn: self.load_option(
@@ -216,7 +220,15 @@ class SaleView(ctk.CTkFrame):
         self.cb_vendedor.configure(
             values=list(self.vendedores_data.keys())
         )
+    def hide_dropdown(self, event, entry, sf):
+        widget = self.winfo_containing(event.x_root, event.y_root)
 
+        while widget:
+            if widget == entry or widget == entry._entry or widget == sf:
+                return
+            widget = widget.master
+
+        sf.pack_forget()
     def load_option(self, entry, button, sf): 
         entry.delete(0, "end")
         entry.insert(0, button.cget("text"))
