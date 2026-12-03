@@ -77,7 +77,8 @@ class SaleView(ctk.CTkFrame):
 
         self.cb_vendedor = ctk.CTkComboBox(
             self.checkout_frame,
-            values=[]
+            values=[],
+            state="readonly"
         )
         self.cb_vendedor.pack(padx=20, pady=8, fill="x")
 

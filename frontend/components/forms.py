@@ -115,7 +115,7 @@ class ProductForm(ctk.CTkFrame):
         self.txt_superficie.delete(0, "end")
         self.txt_disponible.set("SI")
         self.txt_precio.delete(0, "end")
-        self.btn_save.configure(text="Agregar lote", fg_color=COLORS["primary"])
+        self.btn_save.configure(text="Agregar Lote", fg_color=COLORS["primary"])
         self.btn_cancel.pack_forget()
 
     def set_status(self, text: str, is_error: bool = False):

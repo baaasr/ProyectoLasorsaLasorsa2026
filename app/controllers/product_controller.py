@@ -37,10 +37,13 @@ class ProductController:
 
     @staticmethod
     def delete_product(conn: sqlite3.Connection, product_id: str):
-        delete = ProductModel.delete(conn, product_id)
-        if not delete:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"El lote con el codigo {product_id} no se encuentra."
+        try:
+            delete = ProductModel.delete(conn, product_id)
+            if not delete:
+                 raise HTTPException(
+                     status_code=status.HTTP_404_NOT_FOUND,
+                     detail=f"El lote con el codigo {product_id} no se encuentra."
                     )
-        return {"detail": "Lote eliminado exitosamente"}
+            return {"detail": "Lote eliminado exitosamente"}
+        except sqlite3.IntegrityError:
+            raise HTTPException(status_code=400, detail="No se puede eliminar un lote que ya tiene una venta asociada")
