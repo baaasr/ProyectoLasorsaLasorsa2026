@@ -30,14 +30,14 @@ class SaleView(ctk.CTkFrame):
         self.cb_customers = ctk.CTkEntry(self.checkout_frame, textvariable=text_var,placeholder_text="Cliente")
         self.cb_customers.pack(padx=20, pady=8, fill="x")
 
-        self.sf_customers = ctk.CTkScrollableFrame(self.checkout_frame, label_text="")
-        self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+        self.sf_customers = ctk.CTkScrollableFrame(self.checkout_frame, label_text="", height=110)
+        self.sf_customers.pack(fill="x", padx=16, pady=(0, 8))
         self.sf_customers.pack_forget()
         self.cb_customers.bind(
             "<Enter>",
             lambda event: (
                 self.load_customers(),
-                self.sf_customers.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+                self.sf_customers.pack(fill="x", padx=16, pady=(0, 8), before=self.cb_products)
             )
         )
 
@@ -51,14 +51,14 @@ class SaleView(ctk.CTkFrame):
         self.cb_products = ctk.CTkEntry(self.checkout_frame, textvariable=text_var_2,placeholder_text="Producto")
         self.cb_products.pack(padx=20, pady=8, fill="x")
         
-        self.sf_products = ctk.CTkScrollableFrame(self.checkout_frame, label_text="")
-        self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+        self.sf_products = ctk.CTkScrollableFrame(self.checkout_frame, label_text="", height=110)
+        self.sf_products.pack(fill="x", padx=16, pady=(0, 8))
         self.sf_products.pack_forget()
         self.cb_products.bind(
             "<Enter>",
             lambda event: (
                 self.load_products(),
-                self.sf_products.pack(fill="both", expand=True, padx=16, pady=(0, 8))
+                self.sf_products.pack(fill="x", padx=16, pady=(0, 8), before=self.lbl_lote)
             )
         )
 
