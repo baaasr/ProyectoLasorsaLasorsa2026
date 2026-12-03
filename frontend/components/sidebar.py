@@ -8,7 +8,7 @@ class AppSidebar(ctk.CTkFrame):
         self.buttons = {} 
         title_label = ctk.CTkLabel(self, text="Menú", font=ctk.CTkFont(size=20, weight="bold")) 
         title_label.pack(padx=20, pady=(20, 10)) 
-        nav_items = [("Lotes disponibles", "lots"),("Compradores", "buyers"),("Vendedores", "sellers"),("Ventas", "sales")]
+        nav_items = [("Lotes disponibles", "products"),("Compradores", "customers"),("Ventas", "sales")]
         for text, key in nav_items: 
             btn = ctk.CTkButton( 
             self, 

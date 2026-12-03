@@ -7,6 +7,7 @@ from frontend.config import COLORS
 from frontend.services.salesman_service import VendedorService
 from datetime import datetime
 
+
 class SaleView(ctk.CTkFrame):
     def __init__(self, master):
         super().__init__(master, fg_color="transparent")
@@ -90,6 +91,7 @@ class SaleView(ctk.CTkFrame):
         )
         self.txt_fecha.pack(padx=20, pady=8, fill="x")
         self.txt_fecha.insert(0, __import__("datetime").date.today().strftime("%d/%m/%Y"))
+        self.txt_fecha.configure(state="readonly")
 
         self.cb_forma_pago = ctk.CTkComboBox(
             self.checkout_frame,
