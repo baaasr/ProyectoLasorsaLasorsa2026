@@ -15,14 +15,20 @@ class CustomerView(ctk.CTkFrame):
         self.form_frame.grid(row=0, column=0, padx=15, pady=15, sticky="nsew")
 
         ctk.CTkLabel(self.form_frame, text="Nuevo Cliente", font=ctk.CTkFont(size=18, weight="bold")).pack(padx=20, pady=(20, 15))
-        self.txt_name = ctk.CTkEntry(self.form_frame, placeholder_text="Nombre completo")
+        self.txt_name = ctk.CTkEntry(self.form_frame, placeholder_text="Apellido y nombre")
         self.txt_name.pack(padx=20, pady=8, fill="x")
 
-        self.txt_email = ctk.CTkEntry(self.form_frame, placeholder_text="Correo electrónico")
-        self.txt_email.pack(padx=20, pady=8, fill="x")
+        self.txt_document = ctk.CTkEntry(self.form_frame, placeholder_text="DNI")
+        self.txt_document.pack(padx=20, pady=8, fill="x")
+
+        self.txt_address = ctk.CTkEntry(self.form_frame, placeholder_text="Domicilio")
+        self.txt_address.pack(padx=20, pady=8, fill="x")
 
         self.txt_phone = ctk.CTkEntry(self.form_frame, placeholder_text="Teléfono")
         self.txt_phone.pack(padx=20, pady=8, fill="x")
+
+        self.txt_email = ctk.CTkEntry(self.form_frame, placeholder_text="Correo electrónico")
+        self.txt_email.pack(padx=20, pady=8, fill="x")
 
         btn_save = ctk.CTkButton(self.form_frame, text="Guardar Cliente", command=self.save_customer, fg_color=COLORS["primary"])
         btn_save.pack(padx=20, pady=(15, 10), fill="x")
@@ -53,27 +59,33 @@ class CustomerView(ctk.CTkFrame):
             card = ctk.CTkFrame(self.scroll, corner_radius=8, fg_color=COLORS["bg_card"])
             card.pack(fill="x", padx=5, pady=5)
 
-            ctk.CTkLabel(card, text=f"#{c['id']} {c['name']} | {c['email']} | {c['phone']}", anchor="w").pack(side="left", padx=15, pady=10, fill="x", expand=True)
-            ctk.CTkButton(card, text="Eliminar", width=70, fg_color=COLORS["danger"], command=lambda cid=c["id"]: self.delete_customer(cid)).pack(side="right", padx=10, pady=8)
+            ctk.CTkLabel(card,text=f"#{c['CodComprador']} | {c['ApellidoyNombre']} | DNI: {c['Documento']} | {c['Domicilio']} | Tel: {c['Telefono']} | {c['Mail']}", anchor="w").pack(side="left", padx=15, pady=10, fill="x", expand=True)
+            ctk.CTkButton(card, text="Eliminar", width=70, fg_color=COLORS["danger"], command=lambda cid=c["CodComprador"]: self.delete_customer(cid)
 
     def save_customer(self):
         name = self.txt_name.get().strip()
-        email = self.txt_email.get().strip()
+        document = self.txt_document.get().strip()
+        address = self.txt_address.get().strip()
         phone = self.txt_phone.get().strip()
+        email = self.txt_email.get().strip()
 
-        if not name:
-            self.status_lbl.configure(text="El nombre es obligatorio", text_color=COLORS["status_err"])
+        if not name or not document:
+            self.status_lbl.configure(
+                text="El apellido y nombre y el DNI son obligatorios.",
+                text_color=COLORS["status_err"]
+            )
             return
-
-        _, err = CustomerService.create(name, email, phone)
+        _, err = CustomerService.create(name, document, address,phone,email )
         if err:
             self.status_lbl.configure(text=err, text_color=COLORS["status_err"])
             return
 
         self.status_lbl.configure(text="Cliente creado exitosamente", text_color=COLORS["status_ok"])
         self.txt_name.delete(0, "end")
-        self.txt_email.delete(0, "end")
+        self.txt_document.delete(0, "end")
+        self.txt_address.delete(0, "end")
         self.txt_phone.delete(0, "end")
+        self.txt_email.delete(0, "end")
         self.load_customers()
 
     def delete_customer(self, customer_id: int):

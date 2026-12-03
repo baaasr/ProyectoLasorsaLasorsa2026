@@ -26,17 +26,32 @@ class CustomerService:
             return None, res.json().get("detail", "Error cargando clientes")
         except requests.exceptions.RequestException as e:
             return None, f"Error de red: {e}"
-
     @staticmethod
-    def create(name: str, email: str, phone: str) -> Tuple[Optional[Dict], Optional[str]]:
+    def create(
+        nombre: str,
+        documento: str,
+        domicilio: str,
+        telefono: str,
+        mail: str
+    ) -> Tuple[Optional[Dict], Optional[str]]:
         try:
-            res = requests.post(f"{API_CUSTOMERS_URL}/", json={"name": name, "email": email, "phone": phone}, timeout=5)
+            res = requests.post(
+                f"{API_CUSTOMERS_URL}/",
+                json={
+                    "ApellidoyNombre": nombre,
+                    "Documento": documento,
+                    "Domicilio": domicilio,
+                    "Telefono": telefono,
+                    "Mail": mail
+                },
+                timeout=5
+            )
             if res.status_code == 201:
                 return res.json(), None
             return None, res.json().get("detail", "Error creando cliente")
         except requests.exceptions.RequestException as e:
             return None, f"Error de red: {e}"
-
+        
     @staticmethod
     def delete(customer_id: int) -> Tuple[bool, Optional[str]]:
         try:

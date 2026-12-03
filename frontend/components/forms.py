@@ -20,8 +20,13 @@ class ProductForm(ctk.CTkFrame):
         self.txt_superficie = ctk.CTkEntry(self, placeholder_text="Superficie")
         self.txt_superficie.pack(padx=20, pady=8, fill="x")
 
-        self.txt_disponible = ctk.CTkEntry(self, placeholder_text="Disponible")
+        self.txt_disponible = ctk.CTkComboBox(
+            self,
+            values=["SI", "NO"],
+            state="readonly"
+        )
         self.txt_disponible.pack(padx=20, pady=8, fill="x")
+        self.txt_disponible.set("SI")
 
         self.txt_precio = ctk.CTkEntry(self, placeholder_text="precio x m2")
         self.txt_precio.pack(padx=20, pady=8, fill="x")
@@ -54,7 +59,7 @@ class ProductForm(ctk.CTkFrame):
         disponible_raw = self.txt_disponible.get().strip()
         precio_raw = self.txt_precio.get().strip()
 
-        if not cod_raw or not zona_raw or not superficie_raw or not disponible_raw or not precio_raw:
+        if not cod_raw or not zona_raw or not superficie_raw  or not precio_raw:
             self.set_status("Todos los campos son obligatorios.", is_error=True)
             return
 
@@ -64,7 +69,13 @@ class ProductForm(ctk.CTkFrame):
             superficie = int(superficie_raw)
             disponible = disponible_raw
             precio = int(precio_raw)
-
+        
+            if superficie <= 0 or precio <= 0:
+                self.set_status(
+                "La superficie y el precio deben ser mayores que cero.",
+                is_error=True
+                )
+                return
         except ValueError:
             self.set_status(
                 "La superficie y el precio deben ser números enteros.",
@@ -87,8 +98,7 @@ class ProductForm(ctk.CTkFrame):
         self.txt_superficie.delete(0, "end")
         self.txt_superficie.insert(0, str(lote["Superficie"]))
 
-        self.txt_disponible.delete(0, "end")
-        self.txt_disponible.insert(0, lote["Disponible"])
+        self.txt_disponible.set(lote["Disponible"]) 
 
         self.txt_precio.delete(0, "end")
         self.txt_precio.insert(0, str(lote["Precio_m2"]))
@@ -103,7 +113,7 @@ class ProductForm(ctk.CTkFrame):
         self.txt_cod.delete(0, "end")
         self.txt_zona.delete(0, "end")
         self.txt_superficie.delete(0, "end")
-        self.txt_disponible.delete(0, "end")
+        self.txt_disponible.set("SI")
         self.txt_precio.delete(0, "end")
         self.btn_save.configure(text="Agregar lote", fg_color=COLORS["primary"])
         self.btn_cancel.pack_forget()
